@@ -27,8 +27,8 @@ codex mcp add signado --url https://mcp.signado.io/mcp
 codex mcp login signado
 ```
 
-Approve the browser prompt with your existing Signado account and choose the
-workspace to connect. Codex reads Signado's OAuth client details automatically.
+Approve the browser prompt with your existing Signado account and tick the
+workspaces to connect. Codex reads Signado's OAuth client details automatically.
 
 ## Connect Claude web
 
@@ -55,18 +55,28 @@ Add a custom MCP server called signado at https://mcp.signado.io/mcp
 ```
 
 Grok Bot adds the connector and shows a connect card. Select **Authorize**, sign
-in with Signado, choose the workspace to connect, and approve access. No API key
+in with Signado, tick the workspaces to connect, and approve access. No API key
 or auth header is needed.
 
 ## Tools and credit costs
 
-The connector advertises 18 tools. `qualify` and `catchup_source` are hidden from the listing but remain callable as compatibility aliases, for 20 callable tools in total.
+The connector advertises 19 tools. `qualify` and `catchup_source` are hidden from the listing but remain callable as compatibility aliases, for 21 callable tools in total.
+
+### Workspaces
+
+One connection holds up to 5 workspaces: the ones you tick at sign-in. To change the list, reconnect and tick them again.
+
+- With one workspace, every tool works in it.
+- With several ticked, every tool except `list_workspaces` needs `workspace`: one of the names `list_workspaces` returns, written exactly. Without it, the tool is refused and nothing is charged.
+- Every answer names its workspace. For tools that use credits, `credits_workspace` names the workspace that pays.
+- If you are removed from a workspace, access ends within 60 seconds.
 
 ### Read and export
 
 | Tool | What it does | Cost |
 |---|---|---:|
-| `ping` | Checks the connection and selected workspace. | 0 credits |
+| `ping` | Checks the connection. | 0 credits |
+| `list_workspaces` | Lists the names of the connected workspaces. | 0 credits |
 | `list_warm_leads` | Lists warm leads with ICP scores, companies, LinkedIn engagement context, and a `best_of_run` boolean. | 0 credits |
 | `get_best_of_run` | Returns stored Best of run selections from completed Discovery runs. Mechanical runs rank by composite score, always keep the top lead, then keep scores of at least 60 up to five. The exact quote and run boundary remain; verdict, why, and angle are nullable legacy fields from historical model-selected runs. | 0 credits |
 | `get_warm_lead_detail` | Loads one warm lead's complete LinkedIn engagement history on demand. | 0 credits |
@@ -79,7 +89,7 @@ The connector advertises 18 tools. `qualify` and `catchup_source` are hidden fro
 | Tool | What it does | Cost |
 |---|---|---:|
 | `preview_source` | Optionally previews a keyword, creator, Company page, Hiring, or post source. A Hiring preview lists recent job posts, not scored yet. Completed empty previews retain their fixed charge; a Company page with no recent original posts is a valid empty result. | 1 credit |
-| `add_source` | Adds keyword, creator, Company page, or Hiring monitoring (one role: its job title and up to two other names for it, and a required country, or "anywhere") with an optional Daily or Custom schedule; starting it scans now, then it follows the schedule: the last 24 hours (a creator or Company page: its latest post from the last 7 days, skipped at no charge when an earlier scan already covered it), or with `lookback_days` 7 and `max_credits` (the backfill credit limit) the last 7 days (spent at once, outside the daily budget). It can also save a LinkedIn post PAUSED for Once-only discovery. Post scope is Commenters, Reactors, or Both (default Both); post creation never accepts or seeds a recurring schedule. By default, a new keyword source finds post authors, commenters and reactors; creator and Company page sources find commenters and reactors. | 0 credits to add, then normal discovery credits when run, and 1 credit for a scheduled scan that brings you nobody; with `lookback_days` 7, up to `max_credits` at once |
+| `add_source` | Adds keyword, creator, Company page, or Hiring monitoring (one role: its job title and up to two other names for it, a required country, or "anywhere", and `contact_titles`, who to contact at each hiring company: 1 to 6 job titles, best first) with an optional Daily or Custom schedule; starting it scans now, then it follows the schedule: the last 24 hours (a creator or Company page: its latest post from the last 7 days, skipped at no charge when an earlier scan already covered it), or with `lookback_days` 7 and `max_credits` (the backfill credit limit) the last 7 days (spent at once, outside the daily budget). It can also save a LinkedIn post PAUSED for Once-only discovery. Post scope is Commenters, Reactors, or Both (default Both); post creation never accepts or seeds a recurring schedule. By default, a new keyword source finds post authors, commenters and reactors; creator and Company page sources find commenters and reactors. | 0 credits to add, then normal discovery credits when run, and 1 credit for a scheduled scan that brings you nobody; with `lookback_days` 7, up to `max_credits` at once |
 | `set_source_schedule` | Changes an existing keyword, creator, Company page, or Hiring source to Daily or to selected ISO weekdays at one local time in an IANA timezone. A Custom schedule takes effect at its next selected day and time; switching an active source to Daily makes its next scan due now (the last 24 hours; for Hiring, the time since its last scan); saving the schedule it already has changes nothing. | 0 credits |
 | `set_daily_budget` | Shows the workspace's total daily discovery budget (the most Discovery spends per day across all Daily and Custom sources, shared between them), whether you saved it or it is the automatic default, what Reset on the Sources page would save today, the most you can set (a paid plan: its monthly credits plus purchased credits) and the balance; with a number and `confirm: true`, sets it (0 pauses discovery). A number set here counts as your own choice, as in the app; Reset to the automatic default is on the Sources page. | 0 credits |
 | `run_source_once` | Runs an active/paused keyword, creator, Company page, or Hiring source, or a paused post, once. Post Both requires at least two lead slots. A Hiring run finds up to 50 leads. Zero-engagement runs settle unused lead credits. A one-time run never pays a scan fee. | 0 credits to queue, then credits for leads actually found, never a scan fee |
@@ -164,7 +174,7 @@ Examples:
 | `find_email` | Finds emails for selected leads and writes results back to Warm Leads. | 5 credits per contact |
 | `qualify` | Deprecated compatibility name for re-scoring one warm lead with stored person, post, and company evidence. It reruns Luna without refreshing provider evidence. | 1 credit for one contact |
 | `draft_message` | Creates campaign-backed AI drafts for selected warm leads, or for Hiring leads with `hiring_lead_ids`. A Hiring lead with no person yet is written to its hiring team, with no name invented. | 1 credit per message |
-| `add_hiring_lead_person` | Attaches the right person to a Hiring lead that has none, or whose poster is a recruiter. | 0 credits |
+| `add_hiring_lead_person` | Attaches the right person to a Hiring lead that has none, whose poster is a recruiter, or that Signado's search found someone for. Needs a first name and a LinkedIn profile link. | 0 credits |
 | `save_template` | Saves a workspace template with custom variables for future drafts. | 0 credits |
 
 Every paid response includes `credits_charged`, `balance_after`, and `session_spend_total`.
@@ -174,8 +184,8 @@ Every paid response includes `credits_charged`, `balance_after`, and `session_sp
 - OAuth sign-in through your browser.
 - Existing Signado account required.
 - No API keys to create, paste, rotate, or store.
-- Access is scoped to the workspace you choose during sign-in.
-- The same app permissions and row-level security apply to tool calls.
+- Access is scoped to the workspaces you tick at sign-in, up to 5.
+- The same access rules as in the app apply to every tool call.
 
 ## Verified clients
 
@@ -186,7 +196,7 @@ Every paid response includes `credits_charged`, `balance_after`, and `session_sp
 
 - Grok Bot desktop 0.66.0: a fresh 2026-10-02 connection, added by asking the bot in chat to add a custom MCP server called signado at `https://mcp.signado.io/mcp` with OAuth sign-in and no auth header, completed OAuth from the connect card, listed 15 advertised tools, and passed `ping` and `list_warm_leads`.
 
-The current 18-tool source contract (Release C plus `set_daily_budget`) requires the same client acceptance after an MCP deployment. The four 14-tool checks above are dated historical receipts.
+The current 19-tool source contract (Release C plus `set_daily_budget` and `list_workspaces`) requires the same client acceptance after an MCP deployment. The four 14-tool checks above are dated historical receipts.
 
 ## Links
 
