@@ -2,7 +2,7 @@
 
 Warm lead discovery for Claude Code, Codex, ChatGPT, and Grok Bot.
 
-This repository is the public listing page for Signado's hosted MCP endpoint. It does not contain product source code. Connect your existing workspace, then ask your assistant to list warm leads, inspect LinkedIn engagement context, find emails, and save AI outreach drafts back to Campaigns.
+This repository is the public listing page for Signado's hosted MCP endpoint. It does not contain product source code. Connect your existing workspace, then ask your assistant to list warm leads, inspect LinkedIn engagement context, find emails, and save outreach messages to Campaigns.
 
 ## Endpoint
 
@@ -60,7 +60,7 @@ or auth header is needed.
 
 ## Tools and credit costs
 
-The connector advertises 19 tools. `qualify` and `catchup_source` are hidden from the listing but remain callable as compatibility aliases, for 21 callable tools in total.
+The connector advertises 20 tools. `qualify` and `catchup_source` are hidden from the listing but remain callable as compatibility aliases, for 22 callable tools in total.
 
 ### Workspaces
 
@@ -173,11 +173,21 @@ Examples:
 |---|---|---:|
 | `find_email` | Finds emails for selected leads and writes results back to Warm Leads. | 5 credits per contact |
 | `qualify` | Deprecated compatibility name for re-scoring one warm lead with stored person, post, and company evidence. It reruns Luna without refreshing provider evidence. | 1 credit for one contact |
-| `draft_message` | Creates campaign-backed AI drafts for selected warm leads, or for Hiring leads with `hiring_lead_ids`. A Hiring lead with no person yet is written to its hiring team, with no name invented. | 1 credit per message |
+| `create_campaign_with_messages` | Your assistant wrote each person's message: this saves them as written in one campaign, up to 200 warm leads or Hiring leads with a person per call, all or nothing. The default when you ask your assistant to write. Nothing is sent to your leads; a webhook you set to send campaigns automatically receives the campaign once. | 0 credits |
+| `draft_message` | Signado writes from your saved template, for selected warm leads, or for Hiring leads with `hiring_lead_ids`. For when you ask Signado to write or name your template. Up to 5 leads per call with AI; a template with no AI variable takes up to 200. A Hiring lead with no person yet is written to its hiring team, with no name invented. | 1 credit per message the AI writes, free with no AI variable |
 | `add_hiring_lead_person` | Attaches the right person to a Hiring lead that has none, whose poster is a recruiter, or that Signado's search found someone for. Needs a first name and a LinkedIn profile link. | 0 credits |
 | `save_template` | Saves a workspace template with custom variables for future drafts. | 0 credits |
 
 Every paid response includes `credits_charged`, `balance_after`, and `session_spend_total`.
+
+### Exclusions list
+
+The people, companies and countries on your Exclusions list in the app are left out here too, and every answer says so.
+
+- Lists and exports hide them and say how many.
+- `get_warm_lead_detail`, `find_email` and `draft_message` leave them out, name them, and charge nothing for them.
+- `create_campaign_with_messages` saves nothing while someone on the list is in the call, and names everyone to remove.
+- A job at an excluded company or in an excluded country is not listed, and no message is drafted or saved for it.
 
 ## Security model
 
@@ -196,7 +206,7 @@ Every paid response includes `credits_charged`, `balance_after`, and `session_sp
 
 - Grok Bot desktop 0.66.0: a fresh 2026-10-02 connection, added by asking the bot in chat to add a custom MCP server called signado at `https://mcp.signado.io/mcp` with OAuth sign-in and no auth header, completed OAuth from the connect card, listed 15 advertised tools, and passed `ping` and `list_warm_leads`.
 
-The current 19-tool source contract (Release C plus `set_daily_budget` and `list_workspaces`) requires the same client acceptance after an MCP deployment. The four 14-tool checks above are dated historical receipts.
+The current 20-tool source contract (Release C plus `set_daily_budget`, `list_workspaces` and `create_campaign_with_messages`) requires the same client acceptance after an MCP deployment. The four 14-tool checks above are dated historical receipts.
 
 ## Links
 
