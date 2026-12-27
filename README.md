@@ -60,7 +60,7 @@ or auth header is needed.
 
 ## Tools and credit costs
 
-The connector advertises 20 tools. `qualify` and `catchup_source` are hidden from the listing but remain callable as compatibility aliases, for 22 callable tools in total.
+The connector advertises 26 tools. `qualify` and `catchup_source` are hidden from the listing but remain callable as compatibility aliases, for 28 callable tools in total.
 
 ### Workspaces
 
@@ -173,12 +173,32 @@ Examples:
 |---|---|---:|
 | `find_email` | Finds emails for selected leads and writes results back to Warm Leads. | 5 credits per contact |
 | `qualify` | Deprecated compatibility name for re-scoring one warm lead with stored person, post, and company evidence. It reruns Luna without refreshing provider evidence. | 1 credit for one contact |
-| `create_campaign_with_messages` | Your assistant wrote each person's message: this saves them as written in one campaign, up to 200 warm leads or Hiring leads with a person per call, all or nothing. The default when you ask your assistant to write. Nothing is sent to your leads; a webhook you set to send campaigns automatically receives the campaign once. | 0 credits |
+| `create_campaign_with_messages` | Your assistant wrote each person's message: this saves them as written in one campaign, up to 200 warm leads or Hiring leads with a person per call, all or nothing. Each person also gets a follow-up and a closing, unless you leave them out. Only Signado's LinkedIn sender sends them. The default when you ask your assistant to write. Saving sends nothing to your leads; a webhook you set to send campaigns automatically receives the campaign once. | 0 credits |
 | `draft_message` | Signado writes from your saved template, for selected warm leads, or for Hiring leads with `hiring_lead_ids`. For when you ask Signado to write or name your template. Up to 5 leads per call with AI; a template with no AI variable takes up to 200. A Hiring lead with no person yet is written to its hiring team, with no name invented. | 1 credit per message the AI writes, free with no AI variable |
+| `list_campaigns` | Lists your campaigns, newest first: status, people, messages written, sender and link. | 0 credits |
+| `get_campaign_messages` | Reads the saved LinkedIn messages of a campaign, person by person, and says whose can still be changed. | 0 credits |
+| `replace_campaign_messages` | Saves new texts for the people you name, all or nothing, until the campaign is launched for them. A text you edited in the app since it was read is never overwritten. | 0 credits |
+| `check_campaign_launch` | Shows what launching a campaign would do, and changes nothing: the sender, how many people go, who is left out and why, how many are already connected, the steps and the first messages. | 0 credits |
+| `launch_campaign` | Launches a saved campaign from its LinkedIn account, within your daily limits. You are asked first, every time. | 0 credits |
+| `pause_linkedin_sender` | Pauses a LinkedIn account, for all its campaigns. You start it again in the app. | 0 credits |
 | `add_hiring_lead_person` | Attaches the right person to a Hiring lead that has none, whose poster is a recruiter, or that Signado's search found someone for. Needs a first name and a LinkedIn profile link. | 0 credits |
 | `save_template` | Saves a workspace template with custom variables for future drafts. | 0 credits |
 
 Every paid response includes `credits_charged`, `balance_after`, and `session_spend_total`.
+
+### The status of a lead
+
+Every warm lead and Hiring lead comes with its `status`, the word the Warm Leads page shows: To contact, To review, Find a person, Draft, Contacted, Replied, Interested or Not interested. `status_detail` and `status_at` say what happened and when (days are UTC), for example "Invitation sent" or "Sent to HeyReach". `null` means the status could not be read, never that nobody contacted them.
+
+`create_campaign_with_messages` and `draft_message` also name the people already contacted, in `already_contacted`, so your assistant can tell you. If your workspace sends every ready campaign to a webhook, it names them before you say go.
+
+### Launch a campaign
+
+- Only a campaign that exists, with every message written. No recipient and no text can be passed at the launch.
+- The LinkedIn account is chosen when the campaign is made. With one connected it is used; with several your assistant asks which one.
+- You get one question before every launch: "Alex Morgan's account will start the sequence for 12 people and send the messages. OK for you? (Campaign: Ten commenters)" In Claude's apps, Signado shows it to you directly, with the app's own buttons to accept or decline. In other apps, or when no answer arrives, your assistant asks you itself, in its own question window or in the chat.
+- If anything changed since the check, nothing is launched and the new list comes back.
+- Your daily limits, the campaign's skip boxes and Pause work as in the app.
 
 ### Exclusions list
 
@@ -206,7 +226,7 @@ The people, companies and countries on your Exclusions list in the app are left 
 
 - Grok Bot desktop 0.66.0: a fresh 2026-10-02 connection, added by asking the bot in chat to add a custom MCP server called signado at `https://mcp.signado.io/mcp` with OAuth sign-in and no auth header, completed OAuth from the connect card, listed 15 advertised tools, and passed `ping` and `list_warm_leads`.
 
-The current 20-tool source contract (Release C plus `set_daily_budget`, `list_workspaces` and `create_campaign_with_messages`) requires the same client acceptance after an MCP deployment. The four 14-tool checks above are dated historical receipts.
+The current 26-tool source contract (Release C plus `set_daily_budget`, `list_workspaces`, `create_campaign_with_messages`, `list_campaigns`, `get_campaign_messages`, `replace_campaign_messages`, `check_campaign_launch`, `launch_campaign` and `pause_linkedin_sender`) requires the same client acceptance after an MCP deployment. The four 14-tool checks above are dated historical receipts.
 
 ## Links
 
