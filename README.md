@@ -138,7 +138,7 @@ already in your leads. A Preview costs 1 credit.
 
 - Set `source_type = "post"` and provide `post_url`.
 - `post_engagement_scope` is `"commenters"`, `"reactors"`, or `"both"` (default).
-- Post sources are saved paused and are Once-only. Optionally call `preview_source`, then call `run_source_once` with a confirmed credit limit (`max_credits`).
+- Post sources are saved paused and are Once-only. Optionally call `preview_source`, then call `run_source_once` with a confirmed credit limit for this post (`max_credits`).
 - Reactors are not only for post sources: a keyword source in `keyword_mode = "post_engagers"` takes `post_engagement_scope` `"commenters"`, `"reactors"`, or `"both"`. A `competitor_creator` or `company` source takes the same three. A new keyword, creator or company source without it takes `"both"` while that is open to your workspace, `"commenters"` otherwise.
 
 Examples:
@@ -188,9 +188,11 @@ Every paid response includes `credits_charged`, `balance_after`, and `session_sp
 
 ### The status of a lead
 
-Every warm lead and Hiring lead comes with its `status`, the word the Warm Leads page shows: To contact, To review, Find a person, Draft, Contacted, Replied, Interested or Not interested. `status_detail` and `status_at` say what happened and when (days are UTC), for example "Invitation sent" or "Sent to HeyReach". `null` means the status could not be read, never that nobody contacted them.
+Every warm lead and Hiring lead comes with its `status`, the word the Warm Leads page shows: To contact, To review, Find a person, Draft, Sent to HeyReach, Sent to Instantly, Sent by webhook, CSV downloaded, Contacted, Replied, Interested, Not interested or Do not contact. `status_detail` and `status_at` say what happened and when (days are UTC), for example "Invitation sent". Sent to a tool means that Signado does not know if a message left. `null` means the status could not be read, never that nobody contacted them.
 
-`create_campaign_with_messages` and `draft_message` also name the people already contacted, in `already_contacted`, so your assistant can tell you. If your workspace sends every ready campaign to a webhook, it names them before you say go.
+`create_campaign_with_messages` and `draft_message` also name the people already contacted or sent to another tool, in `already_contacted`, so your assistant can tell you. If your workspace sends every ready campaign to a webhook, it names them before you say go.
+
+People you marked **Do not contact** on the Warm Leads page are never written to from here: `create_campaign_with_messages` refuses them by name, `draft_message` leaves them out without charging for them, and a launch leaves them out. To write to one of them all the same, change their status, or write to them in the app.
 
 ### Launch a campaign
 
