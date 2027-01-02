@@ -241,4 +241,4 @@ The current 26-tool source contract (Release C plus `set_daily_budget`, `list_wo
 
 ## Trial and pricing
 
-New accounts choose Lite, Starter, or Growth for a 7-day free trial with the selected plan's MCP access. Scale is an upgrade inside the app. A card is required, and you can cancel anytime. Existing Free accounts are grandfathered and keep their credits.
+New accounts choose Lite, Starter, or Growth for a 7-day free trial with the selected plan's MCP access. A card is required, and you can cancel anytime. Existing Free accounts are grandfathered and keep their credits.
